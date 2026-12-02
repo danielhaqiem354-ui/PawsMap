@@ -10,38 +10,53 @@ import androidx.compose.ui.graphics.Color
 private val DarkColorScheme = darkColorScheme(
     primary = SageGreen,
     onPrimary = DeepForest,
+    primaryContainer = DeepForest,
+    onPrimaryContainer = SageGreen,
 
-    secondary = LightOrange,
+    secondary = WarmOrange,
     onSecondary = NightForest,
+    secondaryContainer = Color(0xFF4D3319),
+    onSecondaryContainer = LightOrange,
 
     tertiary = RescueRed,
     onTertiary = Color.White,
+    tertiaryContainer = Color(0xFF531E1E),
+    onTertiaryContainer = RescueRedContainer,
 
     background = NightForest,
     onBackground = NightCream,
 
-    surface = DeepForest,
-    onSurface = NightCream
+    surface = SurfaceDark,
+    onSurface = NightCream,
+    surfaceVariant = SurfaceVariantDark,
+    onSurfaceVariant = OnSurfaceVariantDark,
+    outline = OutlineDark
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = ForestGreen,
     onPrimary = Color.White,
-
-    primaryContainer = SageGreen,
-    onPrimaryContainer = DeepForest,
+    primaryContainer = ForestGreenContainer,
+    onPrimaryContainer = OnForestGreenContainer,
 
     secondary = WarmOrange,
-    onSecondary = DeepForest,
+    onSecondary = Color.White,
+    secondaryContainer = WarmOrangeContainer,
+    onSecondaryContainer = OnWarmOrangeContainer,
 
     tertiary = RescueRed,
     onTertiary = Color.White,
+    tertiaryContainer = RescueRedContainer,
+    onTertiaryContainer = OnRescueRedContainer,
 
     background = Cream,
     onBackground = DeepForest,
 
-    surface = Color.White,
-    onSurface = DeepForest
+    surface = SurfaceLight,
+    onSurface = DeepForest,
+    surfaceVariant = SurfaceVariantLight,
+    onSurfaceVariant = OnSurfaceVariantLight,
+    outline = OutlineLight
 )
 
 @Composable
