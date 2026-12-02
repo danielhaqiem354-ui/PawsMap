@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ainadanielammar.pawsmap.ui.theme.PawsMapTheme
@@ -31,17 +32,23 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun PawsMapApp() {
-    var showReportForm by rememberSaveable { mutableStateOf(false) }
+    var screen by rememberSaveable { mutableStateOf("home") }
 
-    if (showReportForm) {
-        ReportAnimalScreen(onBack = { showReportForm = false })
-    } else {
-        PawsMapHome(onReportClick = { showReportForm = true })
+    when (screen) {
+        "report" -> ReportAnimalScreen(onBack = { screen = "home" })
+        "about" -> AboutScreen(onBack = { screen = "home" })
+        else -> PawsMapHome(
+            onReportClick = { screen = "report" },
+            onAboutClick = { screen = "about" }
+        )
     }
 }
 
 @Composable
-fun PawsMapHome(onReportClick: () -> Unit) {
+fun PawsMapHome(
+    onReportClick: () -> Unit,
+    onAboutClick: () -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -69,6 +76,12 @@ fun PawsMapHome(onReportClick: () -> Unit) {
 
         Button(onClick = onReportClick) {
             Text("Report Animal")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        OutlinedButton(onClick = onAboutClick) {
+            Text("About PawsMap")
         }
     }
 }
@@ -155,4 +168,93 @@ fun ReportAnimalScreen(onBack: () -> Unit) {
             Text("Back")
         }
     }
+}
+
+@Composable
+fun AboutScreen(onBack: () -> Unit) {
+    val uriHandler = LocalUriHandler.current
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp)
+    ) {
+        Text(
+            text = "About PawsMap",
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "PawsMap helps the community report stray animals that need help, feeding spots, and animals available for adoption."
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Text(
+            text = "Developers",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        DeveloperInfo(
+            name = "Muhammad Daniel Haqiem Bin Roslan",
+            studentNumber = "2024265492",
+            task = "Android UI and Report Animal form"
+        )
+
+        DeveloperInfo(
+            name = "Muhammad Ammar Bin Abd Razak",
+            studentNumber = "2024200266",
+            task = "Google Map, GPS and markers"
+        )
+
+        DeveloperInfo(
+            name = "Nazatul Aina Binti Nazrom",
+            studentNumber = "2024991765",
+            task = "Server, database and web dashboard"
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = "© 2026 PawsMap Team",
+            fontWeight = FontWeight.Bold
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text("Application website:")
+
+        TextButton(
+            onClick = {
+                uriHandler.openUri("https://github.com/danielhaqiem354-ui/PawsMap")
+            }
+        ) {
+            Text("https://github.com/danielhaqiem354-ui/PawsMap")
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        OutlinedButton(onClick = onBack) {
+            Text("Back")
+        }
+    }
+}
+
+@Composable
+fun DeveloperInfo(
+    name: String,
+    studentNumber: String,
+    task: String
+) {
+    Text(name, fontWeight = FontWeight.Bold)
+    Text("Student number: $studentNumber")
+    Text("Programmed code: $task")
+    Spacer(modifier = Modifier.height(12.dp))
 }
