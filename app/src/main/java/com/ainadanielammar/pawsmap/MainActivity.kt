@@ -1,5 +1,6 @@
 package com.ainadanielammar.pawsmap
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
+import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -22,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -29,7 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ainadanielammar.pawsmap.ui.theme.PawsMapTheme
-
+import androidx.compose.ui.draw.shadow
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,9 +68,12 @@ fun PawsMapHome(
     onReportClick: () -> Unit,
     onAboutClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
     Scaffold(
         topBar = {
             TopAppBar(
+                modifier = Modifier.shadow(3.dp),
                 title = {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -101,8 +107,36 @@ fun PawsMapHome(
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                actions = {
+                    IconButton(
+                        onClick = {
+                            val sendIntent = Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "Check out PawsMap - Community Stray Animal Map: https://github.com/danielhaqiem354-ui/PawsMap"
+                                )
+                                type = "text/plain"
+                            }
+                            val shareIntent = Intent.createChooser(sendIntent, "Share PawsMap")
+                            context.startActivity(shareIntent)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share"
+                        )
+                    }
+                    IconButton(onClick = onAboutClick) {
+                        Icon(
+                            imageVector = Icons.Default.Info,
+                            contentDescription = "About"
+                        )
+                    }
+                },
+                colors = topAppBarColors(
+                    containerColor = Color(0xFFEEF5EF),
+                    scrolledContainerColor = Color(0xFFEEF5EF)
                 )
             )
         }
@@ -367,6 +401,7 @@ fun FeatureCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportAnimalScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
     var username by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("Needs Help") }
     var description by rememberSaveable { mutableStateOf("") }
@@ -382,6 +417,7 @@ fun ReportAnimalScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
+                modifier = Modifier.shadow(3.dp),
                 title = {
                     Text(
                         text = "Report Animal",
@@ -397,8 +433,30 @@ fun ReportAnimalScreen(onBack: () -> Unit) {
                         )
                     }
                 },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            val sendIntent = Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "Check out PawsMap - Community Stray Animal Map: https://github.com/danielhaqiem354-ui/PawsMap"
+                                )
+                                type = "text/plain"
+                            }
+                            val shareIntent = Intent.createChooser(sendIntent, "Share PawsMap")
+                            context.startActivity(shareIntent)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share"
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                    containerColor = Color(0xFFE0F0E4),
+                    scrolledContainerColor = Color(0xFFE0F0E4)
                 )
             )
         }
@@ -638,10 +696,12 @@ private data class CategoryOption(
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
     val uriHandler = LocalUriHandler.current
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
             TopAppBar(
+                modifier = Modifier.shadow(3.dp),
                 title = {
                     Text(
                         text = "About PawsMap",
@@ -657,8 +717,30 @@ fun AboutScreen(onBack: () -> Unit) {
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
+                actions = {
+                    IconButton(
+                        onClick = {
+                            val sendIntent = Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "Check out PawsMap - Community Stray Animal Map: https://github.com/danielhaqiem354-ui/PawsMap"
+                                )
+                                type = "text/plain"
+                            }
+                            val shareIntent = Intent.createChooser(sendIntent, "Share PawsMap")
+                            context.startActivity(shareIntent)
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Share"
+                        )
+                    }
+                },
+                colors = topAppBarColors(
+                    containerColor = Color(0xFFEEF5EF),
+                    scrolledContainerColor = Color(0xFFEEF5EF)
                 )
             )
         }
