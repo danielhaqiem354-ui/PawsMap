@@ -520,13 +520,6 @@ fun ReportAnimalScreen(onBack: () -> Unit) {
                             value = username,
                             onValueChange = { username = it },
                             placeholder = { Text("Enter your name") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true
@@ -598,13 +591,6 @@ fun ReportAnimalScreen(onBack: () -> Unit) {
                             value = description,
                             onValueChange = { description = it },
                             placeholder = { Text("Describe location, species, color, or condition...") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Description,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            },
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth(),
                             minLines = 3
