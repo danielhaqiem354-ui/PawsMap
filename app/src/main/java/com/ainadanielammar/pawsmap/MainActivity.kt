@@ -839,8 +839,16 @@ fun AboutScreen(onBack: () -> Unit) {
             DeveloperCard(
                 name = "Nazatul Aina Binti Nazrom",
                 studentNumber = "2024991765",
-                task = "Server, database and web dashboard",
+                task = "Server and web dashboard",
                 icon = Icons.Default.Dns,
+                badgeColor = MaterialTheme.colorScheme.tertiary
+            )
+
+            DeveloperCard(
+                name = "Farahtul Amylia Binti Ibrahim",
+                studentNumber = "2024205044",
+                task = "Database and web dashboard",
+                icon = Icons.Default.Storage,
                 badgeColor = MaterialTheme.colorScheme.tertiary
             )
 
