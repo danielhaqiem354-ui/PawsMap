@@ -263,8 +263,20 @@ fun PawsMapHome(
                 onClick = onAboutClick,
                 isOutlined = true
             )
-
             Spacer(modifier = Modifier.height(16.dp))
+
+            // Footer
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "© 2026 Ict602 PawsMap ",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    fontWeight = FontWeight.Bold
+                )
+            }
         }
     }
 }
@@ -915,20 +927,6 @@ fun AboutScreen(onBack: () -> Unit) {
                     fontWeight = FontWeight.Bold
                 )
             }
-
-            OutlinedButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Back", fontWeight = FontWeight.SemiBold)
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
