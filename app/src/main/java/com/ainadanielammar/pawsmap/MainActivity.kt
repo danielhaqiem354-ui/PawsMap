@@ -38,6 +38,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ainadanielammar.pawsmap.ui.theme.PawsMapTheme
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import android.os.Build
+import com.ainadanielammar.pawsmap.network.ReportRequest
+import com.ainadanielammar.pawsmap.network.RetrofitClient
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -418,6 +423,7 @@ fun FeatureCard(
 @Composable
 fun ReportAnimalScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var username by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("Needs Help") }
     var description by rememberSaveable { mutableStateOf("") }
@@ -621,7 +627,32 @@ fun ReportAnimalScreen(onBack: () -> Unit) {
                                 message = "Please complete your name and animal details."
                             } else {
                                 isError = false
-                                message = "Report completed. GPS and server submission will be added later."
+
+                                scope.launch {
+                                    try {
+                                        val response = RetrofitClient.api.submitReport(
+                                            ReportRequest(
+                                                username = username,
+                                                category = category,
+                                                description = description,
+                                                latitude = 0.0,
+                                                longitude = 0.0,
+                                                device_info = "${Build.MANUFACTURER} ${Build.MODEL}"
+                                            )
+                                        )
+
+                                        if (response.isSuccessful && response.body() != null) {
+                                            message = "Report submitted successfully!"
+                                            isError = false
+                                        } else {
+                                            message = "Failed to submit report."
+                                            isError = true
+                                        }
+                                    } catch (e: Exception) {
+                                        message = "Connection error: ${e.message}"
+                                        isError = true
+                                    }
+                                }
                             }
                         },
                         modifier = Modifier

@@ -13,8 +13,12 @@ interface ReportApi {
 }
 
 data class ReportResponse(
-    val success: Boolean,
-    val message: String?
+    val id: Int?,
+    val username: String?,
+    val category: String?,
+    val description: String?,
+    val latitude: Double?,
+    val longitude: Double?,
+    val device_info: String?,
+    val created_at: String?
 )
-
-
