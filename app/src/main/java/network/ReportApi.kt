@@ -2,6 +2,7 @@ package com.ainadanielammar.pawsmap.network
 
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 interface ReportApi {
@@ -10,6 +11,9 @@ interface ReportApi {
     suspend fun submitReport(
         @Body report: ReportRequest
     ): Response<ReportResponse>
+
+    @GET("reports.php")
+    suspend fun getReports(): Response<List<ReportResponse>>
 }
 
 data class ReportResponse(

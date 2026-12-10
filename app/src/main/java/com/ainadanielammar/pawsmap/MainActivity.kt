@@ -43,6 +43,27 @@ import kotlinx.coroutines.launch
 import android.os.Build
 import com.ainadanielammar.pawsmap.network.ReportRequest
 import com.ainadanielammar.pawsmap.network.RetrofitClient
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.rememberCameraPositionState
+import androidx.compose.material.icons.filled.ArrowBack
+import com.google.maps.android.compose.MapProperties
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.rememberMarkerState
+import com.ainadanielammar.pawsmap.network.ReportResponse
+import kotlinx.coroutines.tasks.await
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,27 +77,42 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
 @Composable
 fun PawsMapApp() {
     var screen by rememberSaveable { mutableStateOf("home") }
 
     Crossfade(targetState = screen, label = "ScreenTransition") { currentScreen ->
         when (currentScreen) {
-            "report" -> ReportAnimalScreen(onBack = { screen = "home" })
-            "about" -> AboutScreen(onBack = { screen = "home" })
+            "report" -> ReportAnimalScreen(
+                onBack = { screen = "home" }
+            )
+
+            "about" -> AboutScreen(
+                onBack = { screen = "home" }
+            )
+
+            "map" -> MapScreen(
+                onBack = { screen = "home" }
+            )
+
             else -> PawsMapHome(
                 onReportClick = { screen = "report" },
-                onAboutClick = { screen = "about" }
+                onAboutClick = { screen = "about" },
+                onMapClick = { screen = "map" }
             )
         }
     }
 }
 
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PawsMapHome(
     onReportClick: () -> Unit,
-    onAboutClick: () -> Unit
+    onAboutClick: () -> Unit,
+    onMapClick: () -> Unit
 ) {
     val context = LocalContext.current
 
@@ -103,6 +139,7 @@ fun PawsMapHome(
                                 )
                             }
                         }
+
                         Column {
                             Text(
                                 text = "PawsMap",
@@ -128,7 +165,11 @@ fun PawsMapHome(
                                 )
                                 type = "text/plain"
                             }
-                            val shareIntent = Intent.createChooser(sendIntent, "Share PawsMap")
+
+                            val shareIntent = Intent.createChooser(
+                                sendIntent,
+                                "Share PawsMap"
+                            )
                             context.startActivity(shareIntent)
                         }
                     ) {
@@ -137,6 +178,7 @@ fun PawsMapHome(
                             contentDescription = "Share"
                         )
                     }
+
                     IconButton(onClick = onAboutClick) {
                         Icon(
                             imageVector = Icons.Default.Info,
@@ -151,6 +193,7 @@ fun PawsMapHome(
             )
         }
     ) { paddingValues ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -159,6 +202,7 @@ fun PawsMapHome(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+
             // Hero Banner Card
             Card(
                 colors = CardDefaults.cardColors(
@@ -189,6 +233,7 @@ fun PawsMapHome(
                                 )
                             }
                         }
+
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Every Paw Matters 🐾",
@@ -196,17 +241,23 @@ fun PawsMapHome(
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontWeight = FontWeight.ExtraBold
                             )
+
                             Spacer(modifier = Modifier.height(2.dp))
+
                             Text(
                                 text = "Help locate, report & rescue stray animals around you.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(
+                                    alpha = 0.85f
+                                )
                             )
                         }
                     }
 
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(
+                            alpha = 0.15f
+                        ),
                         thickness = 1.dp
                     )
 
@@ -215,9 +266,18 @@ fun PawsMapHome(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        HeroChip(icon = Icons.Default.LocationOn, text = "Community Map")
-                        HeroChip(icon = Icons.Default.Campaign, text = "Quick Report")
-                        HeroChip(icon = Icons.Default.VolunteerActivism, text = "Help Animals")
+                        HeroChip(
+                            icon = Icons.Default.LocationOn,
+                            text = "Community Map"
+                        )
+                        HeroChip(
+                            icon = Icons.Default.Campaign,
+                            text = "Quick Report"
+                        )
+                        HeroChip(
+                            icon = Icons.Default.VolunteerActivism,
+                            text = "Help Animals"
+                        )
                     }
                 }
             }
@@ -239,7 +299,7 @@ fun PawsMapHome(
                 description = "View locations of stray animals, feeding spots & rescue zones in your area.",
                 buttonText = "Open Map",
                 buttonIcon = Icons.Default.LocationOn,
-                onClick = { },
+                onClick = onMapClick,
                 isPrimary = true
             )
 
@@ -268,6 +328,7 @@ fun PawsMapHome(
                 onClick = onAboutClick,
                 isOutlined = true
             )
+
             Spacer(modifier = Modifier.height(16.dp))
 
             // Footer
@@ -277,14 +338,19 @@ fun PawsMapHome(
             ) {
                 Text(
                     text = "© 2026 Ict602 PawsMap ",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 12.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                        alpha = 0.7f
+                    ),
                     fontWeight = FontWeight.Bold
                 )
             }
         }
     }
 }
+
 
 @Composable
 fun HeroChip(icon: ImageVector, text: String) {
@@ -424,6 +490,10 @@ fun FeatureCard(
 fun ReportAnimalScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val fusedLocationClient =
+        remember {
+            LocationServices.getFusedLocationProviderClient(context)
+        }
     var username by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("Needs Help") }
     var description by rememberSaveable { mutableStateOf("") }
@@ -628,15 +698,43 @@ fun ReportAnimalScreen(onBack: () -> Unit) {
                             } else {
                                 isError = false
 
+
                                 scope.launch {
                                     try {
+                                        val hasFineLocation =
+                                            ContextCompat.checkSelfPermission(
+                                                context,
+                                                Manifest.permission.ACCESS_FINE_LOCATION
+                                            ) == PackageManager.PERMISSION_GRANTED
+
+                                        val hasCoarseLocation =
+                                            ContextCompat.checkSelfPermission(
+                                                context,
+                                                Manifest.permission.ACCESS_COARSE_LOCATION
+                                            ) == PackageManager.PERMISSION_GRANTED
+
+                                        if (!hasFineLocation && !hasCoarseLocation) {
+                                            message = "Location permission is required."
+                                            isError = true
+                                            return@launch
+                                        }
+
+                                        @SuppressLint("MissingPermission")
+                                        val location = fusedLocationClient.lastLocation.await()
+
+                                        if (location == null) {
+                                            message = "Unable to get location. Please try again."
+                                            isError = true
+                                            return@launch
+                                        }
+
                                         val response = RetrofitClient.api.submitReport(
                                             ReportRequest(
                                                 username = username,
                                                 category = category,
                                                 description = description,
-                                                latitude = 0.0,
-                                                longitude = 0.0,
+                                                latitude = location.latitude,
+                                                longitude = location.longitude,
                                                 device_info = "${Build.MANUFACTURER} ${Build.MODEL}"
                                             )
                                         )
@@ -648,11 +746,13 @@ fun ReportAnimalScreen(onBack: () -> Unit) {
                                             message = "Failed to submit report."
                                             isError = true
                                         }
+
                                     } catch (e: Exception) {
                                         message = "Connection error: ${e.message}"
                                         isError = true
                                     }
                                 }
+
                             }
                         },
                         modifier = Modifier
@@ -1056,11 +1156,16 @@ fun DeveloperCard(
     }
 }
 
+
 @Preview(showBackground = true)
 @Composable
 fun PawsMapHomePreview() {
     PawsMapTheme {
-        PawsMapHome(onReportClick = {}, onAboutClick = {})
+        PawsMapHome(
+            onReportClick = {},
+            onAboutClick = {},
+            onMapClick = {}
+        )
     }
 }
 
@@ -1079,3 +1184,201 @@ fun AboutScreenPreview() {
         AboutScreen(onBack = {})
     }
 }
+
+
+@SuppressLint("MissingPermission")
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MapScreen(
+    onBack: () -> Unit
+) {
+    val context = LocalContext.current
+
+    val malaysiaLocation = LatLng(4.2105, 101.9758)
+
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(
+            malaysiaLocation,
+            6f
+        )
+    }
+
+    val fusedLocationClient =
+        remember {
+            LocationServices.getFusedLocationProviderClient(context)
+        }
+
+    var hasLocationPermission by remember {
+        mutableStateOf(
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED ||
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    var reports by remember {
+        mutableStateOf<List<ReportResponse>>(emptyList())
+    }
+
+    var reportsError by remember {
+        mutableStateOf<String?>(null)
+    }
+
+    val locationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+
+            hasLocationPermission =
+                permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                        permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+
+            if (hasLocationPermission) {
+                try {
+                    fusedLocationClient.lastLocation
+                        .addOnSuccessListener { location ->
+                            if (location != null) {
+                                cameraPositionState.position =
+                                    CameraPosition.fromLatLngZoom(
+                                        LatLng(
+                                            location.latitude,
+                                            location.longitude
+                                        ),
+                                        15f
+                                    )
+                            }
+                        }
+                } catch (e: SecurityException) {
+                    // Location permission unavailable
+                }
+            }
+        }
+
+    LaunchedEffect(Unit) {
+        try {
+            val response = RetrofitClient.api.getReports()
+
+            if (response.isSuccessful) {
+                reports = response.body().orEmpty()
+                reportsError = null
+            } else {
+                reportsError = "Failed to load reports: ${response.code()}"
+            }
+        } catch (e: Exception) {
+            reportsError = "Connection error: ${e.message}"
+        }
+
+        if (hasLocationPermission) {
+            try {
+                fusedLocationClient.lastLocation
+                    .addOnSuccessListener { location ->
+                        if (location != null) {
+                            cameraPositionState.position =
+                                CameraPosition.fromLatLngZoom(
+                                    LatLng(
+                                        location.latitude,
+                                        location.longitude
+                                    ),
+                                    15f
+                                )
+                        }
+                    }
+            } catch (e: SecurityException) {
+                // Location permission unavailable
+            }
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "Animal Map",
+                        fontWeight = FontWeight.Bold
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+
+        GoogleMap(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+
+            cameraPositionState = cameraPositionState,
+
+            properties = MapProperties(
+                isMyLocationEnabled = hasLocationPermission
+            )
+        ) {
+
+            reports.forEach { report ->
+
+                val latitude = report.latitude
+                val longitude = report.longitude
+
+                if (
+                    latitude != null &&
+                    longitude != null &&
+                    latitude != 0.0 &&
+                    longitude != 0.0 &&
+                    latitude in -90.0..90.0 &&
+                    longitude in -180.0..180.0
+                ) {
+
+                    val markerColor = when (report.category) {
+                        "Needs Help" ->
+                            BitmapDescriptorFactory.HUE_RED
+
+                        "Feeding Spot" ->
+                            BitmapDescriptorFactory.HUE_AZURE
+
+                        "Up for Adoption" ->
+                            BitmapDescriptorFactory.HUE_GREEN
+
+                        else ->
+                            BitmapDescriptorFactory.HUE_ORANGE
+                    }
+
+                    key(report.id) {
+                        Marker(
+                            state = rememberMarkerState(
+                                position = LatLng(latitude, longitude)
+                            ),
+                            title = "${report.category} - ${report.username}",
+                            snippet = report.description,
+                            icon = BitmapDescriptorFactory.defaultMarker(
+                                markerColor
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+
